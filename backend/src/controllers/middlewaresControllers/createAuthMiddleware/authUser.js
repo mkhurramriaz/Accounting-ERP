@@ -20,9 +20,25 @@ const authUser = async (req, res, { user, databasePassword, password, UserPasswo
       { expiresIn: req.body.remember ? 365 * 24 + 'h' : '24h' }
     );
 
+    // Filter out expired tokens and limit to max 10 sessions
+    let filteredSessions = (databasePassword.loggedSessions || []).filter((t) => {
+      try {
+        const decoded = jwt.decode(t);
+        if (!decoded || !decoded.exp) return false;
+        return decoded.exp * 1000 > Date.now();
+      } catch (e) {
+        return false;
+      }
+    });
+
+    // Keep only the last 9 sessions to make room for the new one
+    if (filteredSessions.length >= 10) {
+      filteredSessions = filteredSessions.slice(-9);
+    }
+
     await UserPasswordModel.findOneAndUpdate(
       { user: user._id },
-      { $push: { loggedSessions: token } },
+      { $set: { loggedSessions: [...filteredSessions, token] } },
       {
         new: true,
       }

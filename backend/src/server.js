@@ -14,6 +14,16 @@ if (major < 20) {
 require('dotenv').config({ path: '.env' });
 require('dotenv').config({ path: '.env.local' });
 
+if (!process.env.DATABASE) {
+  console.error('🚫 Error: DATABASE environment variable is missing.');
+  process.exit(1);
+}
+
+if (!process.env.JWT_SECRET) {
+  console.error('🚫 Error: JWT_SECRET environment variable is missing.');
+  process.exit(1);
+}
+
 mongoose.connect(process.env.DATABASE);
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;

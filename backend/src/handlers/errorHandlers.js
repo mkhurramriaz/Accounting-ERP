@@ -72,6 +72,6 @@ exports.productionErrors = (error, req, res, next) => {
   return res.status(500).json({
     success: false,
     message: error.message,
-    error: error,
+    // error: error, // REMOVED to avoid leaking sensitive information
   });
 };
