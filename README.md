@@ -1,101 +1,163 @@
 <div align="center">
-    <a href="https://www.idurarapp.com/">
-  <img src="https://avatars.githubusercontent.com/u/50052356?s=200&v=4" width="128px" />
-    </a>
-    <h1>Open Source ERP / CRM Accounting Invoice Quote</h1>
-    <p align="center">
-        <p>IDURAR ERP CRM | Simple To Use</p>
-    </p>
-    
-
-```
- Give a Star ⭐️ & Fork to this project ... Happy coding! 🤩`
-```
-
-IDURAR is Open Source ERP / CRM (Invoice / Quote / Accounting ) Based on Advanced Mern Stack (Node.js / Express.js / MongoDb / React.js ) with Ant Design (AntD) and Redux
-
+  <img src="frontend/src/style/images/logo.svg" width="100px" alt="Aiappsy ERP Logo" />
+  <h1>Aiappsy ERP</h1>
+  <p>Open Source ERP & CRM · Invoice · Quote · Accounting · Inventory</p>
+  <p>
+    <img src="https://img.shields.io/badge/Stack-MERN-blue?style=flat-square" />
+    <img src="https://img.shields.io/badge/Frontend-React%2018%20%2B%20Vite-61DAFB?style=flat-square&logo=react" />
+    <img src="https://img.shields.io/badge/Backend-Node.js%20%2B%20Express-339933?style=flat-square&logo=node.js" />
+    <img src="https://img.shields.io/badge/Database-MongoDB-47A248?style=flat-square&logo=mongodb" />
+    <img src="https://img.shields.io/badge/UI-Ant%20Design-0170FE?style=flat-square&logo=antdesign" />
+    <img src="https://img.shields.io/badge/License-Fair--Code-orange?style=flat-square" />
+  </p>
 </div>
 
-**🚀 Self-hosted Entreprise Version** : [https://cloud.idurarapp.com](https://cloud.idurarapp.com)
+---
 
+**Aiappsy ERP** is a production-ready, open-source ERP / CRM platform built on the MERN stack (MongoDB · Express.js · React 18 · Node.js) with Ant Design and Redux. It provides a comprehensive suite of business management tools, from invoicing and quoting to inventory and customer management — all fully containerized and ready for self-hosting.
 
+---
 
-## Features :
+## ✨ Features
 
-Invoice Management
+| Module | Description |
+| :--- | :--- |
+| 📄 **Invoice Management** | Create, send, and track professional invoices |
+| 💬 **Quote Management** | Generate and manage client quotations |
+| 💳 **Payment Management** | Record and reconcile payments |
+| 👤 **Customer Management** | Full CRM with client history and contacts |
+| 📦 **Inventory Management** | Track products and stock levels |
+| 📊 **Accounting** | Financial reporting and expense tracking |
+| 🌍 **Multi-Language** | 10 supported languages (EN, DE, FR, ES, NL, DA, NO, PL, SV, EN-GB) |
+| 🐳 **Docker Ready** | Full `docker-compose` setup for one-command deployment |
 
-Payment Management
+---
 
-Quote Management
+## 🌐 Supported Languages
 
-Customer Management
+| Language | Code |
+| :--- | :--- |
+| English (US) | `en_us` |
+| English (UK) | `en_gb` |
+| German | `de_de` |
+| French | `fr_fr` |
+| Spanish | `es_es` |
+| Dutch | `nl_nl` |
+| Danish | `da_dk` |
+| Norwegian | `no_no` |
+| Polish | `pl_pl` |
+| Swedish | `sv_se` |
 
-Ant Design Framework(AntD) 🐜
+---
 
-Based on Mern Stack (Node.js / Express.js / MongoDb / React.js ) 👨‍💻
+## 🚀 Quick Start (Docker)
 
-### May i can use IDURAR for Commercial use :
+The fastest way to get running:
 
-- Yes You can use IDURAR for free for personal or Commercial use.
+```bash
+# 1. Clone the repository
+git clone https://github.com/aiappsy/ERP.git
+cd ERP
 
-## Our Sponsors
+# 2. Set up environment variables
+cp backend/.env.example backend/.env
+# Edit backend/.env with your JWT_SECRET and MongoDB URI
 
-  <a href="https://m.do.co/c/4ead8370b905?ref=idurarapp.com">
-    <img src="https://opensource.nyc3.cdn.digitaloceanspaces.com/attribution/assets/PoweredByDO/DO_Powered_by_Badge_blue.svg" width="201px">
-  </a>
+# 3. Launch all services
+docker-compose up -d
+```
 
-#
+The app will be available at:
+- **Frontend**: `http://localhost:3000`
+- **Backend API**: `http://localhost:8888`
 
-<img width="1403" alt="Open Source ERP CRM" src="https://github.com/idurar/idurar-erp-crm/assets/136928179/a6712286-7ca6-4822-8902-fb7523533ee8">
+---
 
-## Free Open Source ERP / CRM App
+## 🛠️ Local Development Setup
 
-IDURAR is Open "Fair-Code" Source ERP / CRM (Invoice / Inventory / Accounting / HR) Based on Mern Stack (Node.js / Express.js / MongoDb / React.js ) with Ant Design (AntD) and Redux
+### Prerequisites
+- Node.js `>= 20.9.0`
+- MongoDB (local or [MongoDB Atlas](https://www.mongodb.com/cloud/atlas))
 
+### Backend
 
-## Getting started
+```bash
+cd backend
+cp .env.example .env
+# Edit .env with your settings
 
-1.[Clone the repository](INSTALLATION-INSTRUCTIONS.md#step-1-clone-the-repository)
+npm install
+npm run setup    # Initialize the database with default data
+npm run dev      # Starts backend on http://localhost:8888
+```
 
-2.[Create Your MongoDB Account and Database Cluster](INSTALLATION-INSTRUCTIONS.md#Step-2-Create-Your-MongoDB-Account-and-Database-Cluster)
+### Frontend
 
-3.[Edit the Environment File](INSTALLATION-INSTRUCTIONS.md#Step-3-Edit-the-Environment-File)
+```bash
+cd frontend
+cp .env.example .env
+# Edit .env: set VITE_BACKEND_SERVER=http://localhost:8888/
 
-4.[Update MongoDB URI](INSTALLATION-INSTRUCTIONS.md#Step-4-Update-MongoDB-URI)
+npm install
+npm run dev      # Starts frontend on http://localhost:3000
+```
 
-5.[Install Backend Dependencies](INSTALLATION-INSTRUCTIONS.md#Step-5-Install-Backend-Dependencies)
+---
 
-6.[Run Setup Script](INSTALLATION-INSTRUCTIONS.md#Step-6-Run-Setup-Script)
+## ⚙️ Environment Variables
 
-7.[Run the Backend Server](INSTALLATION-INSTRUCTIONS.md#Step-7-Run-the-Backend-Server)
+### Backend (`backend/.env`)
 
-8.[Install Frontend Dependencies](INSTALLATION-INSTRUCTIONS.md#Step-8-Install-Frontend-Dependencies)
+| Variable | Description | Default |
+| :--- | :--- | :--- |
+| `DATABASE` | MongoDB connection string | `mongodb://localhost:27017/aiappsy-erp` |
+| `JWT_SECRET` | Secret key for token signing | *(required)* |
+| `PORT` | Server port | `8888` |
+| `NODE_ENV` | `development` or `production` | `development` |
+| `PUBLIC_SERVER_FILE` | Public URL of your backend | `http://localhost:8888/` |
 
-9.[Run the Frontend Server](INSTALLATION-INSTRUCTIONS.md#Step-9-Run-the-Frontend-Server)
+### Frontend (`frontend/.env`)
 
-## Contributing
+| Variable | Description | Default |
+| :--- | :--- | :--- |
+| `VITE_BACKEND_SERVER` | Backend API URL | `http://localhost:8888/` |
+| `VITE_FILE_BASE_URL` | URL for accessing uploaded files | `http://localhost:8888/` |
 
-1.[How to contribute](https://github.com/idurar/idurar-erp-crm/blob/master/CONTRIBUTING.md#how-to-contribute)
+---
 
-2.[Reporting issues](https://github.com/idurar/idurar-erp-crm/blob/master/CONTRIBUTING.md#reporting-issues)
+## ☁️ Production Deployment
 
-3.[Working on issues ](https://github.com/idurar/idurar-erp-crm/blob/master/CONTRIBUTING.md#working-on-issues)
+See the full [**DEPLOYMENT.md**](./DEPLOYMENT.md) guide for step-by-step instructions on:
+- 🟦 **Google Cloud (Cloud Run)**
+- 🟩 **Coolify** (self-hosted VPS)
+- 🍃 **MongoDB Atlas** configuration
 
-4.[Submitting pull requests](https://github.com/idurar/idurar-erp-crm/blob/master/CONTRIBUTING.md#submitting-pull-requests)
+---
 
-5.[Commit Guidelines](https://github.com/idurar/idurar-erp-crm/blob/master/CONTRIBUTING.md#commit-guidelines)
+## 🏗️ Tech Stack
 
-6.[Coding Guidelines](https://github.com/idurar/idurar-erp-crm/blob/master/CONTRIBUTING.md#coding-guidelines)
+| Layer | Technology |
+| :--- | :--- |
+| Frontend Framework | React 18 + Vite 5 |
+| UI Library | Ant Design 5 |
+| State Management | Redux Toolkit |
+| Backend Framework | Express.js 4 |
+| Database | MongoDB 8 + Mongoose |
+| ORM / ODM | Mongoose |
+| Containerization | Docker + Docker Compose |
+| Language (Frontend) | JavaScript (ES Modules) |
+| Language (Backend) | Node.js (CommonJS) |
 
-7.[Questions](https://github.com/idurar/idurar-erp-crm/blob/master/CONTRIBUTING.md#questions)
+---
 
+## 📜 License
 
-## Show your support
+Aiappsy ERP is released under the **Fair-Code License**.
+Free for personal and commercial use. Modifications must remain open source.
 
-Dont forget to give a ⭐️ to this project ... Happy coding!
+---
 
-**🚀 Self-hosted Entreprise Version** : [https://cloud.idurarapp.com](https://cloud.idurarapp.com)
-
-## License
-
-IDURAR is Free Open Source Released under the GNU Affero General Public License v3.0.
+<div align="center">
+  <p>Built with ❤️ by the <a href="https://aiappsy.com">Aiappsy</a> team</p>
+  <p>Questions? Contact us at <a href="mailto:hello@aiappsy.com">hello@aiappsy.com</a></p>
+</div>
