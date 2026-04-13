@@ -2,12 +2,18 @@ version: '3.8'
 
 services:
   mongo:
-    image: mongo:latest
+    image: mongo:7
     ports:
       - "27017:27017"
     volumes:
       - mongo-data:/data/db
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   backend:
     build:
@@ -20,11 +26,19 @@ services:
       - PORT=8888
       - DATABASE=mongodb://mongo:27017/aiappsy-erp
       - JWT_SECRET=${JWT_SECRET}
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - RESEND_API_KEY=${RESEND_API_KEY}
+      - PUBLIC_SERVER_FILE=${PUBLIC_SERVER_FILE:-http://localhost:8888/}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8888/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
 
   frontend:
     build:
@@ -37,7 +51,8 @@ services:
     ports:
       - "3000:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
