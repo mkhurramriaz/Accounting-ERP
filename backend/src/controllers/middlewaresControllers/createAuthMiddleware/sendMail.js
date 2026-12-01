@@ -6,7 +6,7 @@ const sendMail = async ({
   email,
   name,
   link,
-  aiappsy-erp_app_email,
+  aiappsyErpAppEmail,
   subject = 'Verify your email | aiappsy-erp',
   type = 'emailVerfication',
   emailToken,
@@ -14,7 +14,7 @@ const sendMail = async ({
   const resend = new Resend(process.env.RESEND_API);
 
   const { data } = await resend.emails.send({
-    from: aiappsy-erp_app_email,
+    from: aiappsyErpAppEmail,
     to: email,
     subject,
     html: passwordVerfication({ name, link }),

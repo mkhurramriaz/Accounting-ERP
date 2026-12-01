@@ -53,8 +53,8 @@ const forgetPassword = async (req, res, { userModel }) => {
   ).exec();
 
   const settings = useAppSettings();
-  const aiappsy-erp_app_email = settings['aiappsy-erp_app_email'];
-  const aiappsy-erp_base_url = settings['aiappsy-erp_base_url'];
+  const aiappsyErpAppEmail = settings['aiappsy-erp_app_email'];
+  const aiappsyErpBaseUrl = settings['aiappsy-erp_base_url'];
 
   const url = checkAndCorrectURL(aiappsy-erp_base_url);
 
@@ -65,7 +65,7 @@ const forgetPassword = async (req, res, { userModel }) => {
     name: user.name,
     link,
     subject: 'Reset your password | aiappsy-erp',
-    aiappsy-erp_app_email,
+    aaiappsyErpAppEmail,
     type: 'passwordVerfication',
   });
 

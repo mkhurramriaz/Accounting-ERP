@@ -14,13 +14,14 @@ const schema = Joi.object({
         _id: Joi.string().allow('').optional(),
         itemName: Joi.string().required(),
         description: Joi.string().allow(''),
-        quantity: Joi.number().required(),
-        price: Joi.number().required(),
-        total: Joi.number().required(),
+        quantity: Joi.number().min(0).required(),
+        price: Joi.number().min(0).required(),
+        total: Joi.number().min(0).required(),
       }).required()
     )
+    .min(1)
     .required(),
-  taxRate: Joi.alternatives().try(Joi.number(), Joi.string()).required(),
+  taxRate: Joi.number().min(0).max(100).required(),
 });
 
 module.exports = schema;

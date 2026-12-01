@@ -1,10 +1,14 @@
-const { GoogleGenAI } = require('@google/genai');
-
-// Initialize the SDk
-// Fallback if not configured yet
-const ai = new GoogleGenAI({ apiKey: process.env.OPENAI_API_KEY || '' }); 
+const OpenAI = require('openai');
 
 exports.handleAgentChat = async (req, res) => {
+    const apiKey = process.env.GROQ_API_KEY;
+    if (!apiKey) {
+        return res.status(503).json({
+            success: false,
+            message: 'Groq is not configured. Set GROQ_API_KEY in backend/.env and restart the backend.',
+        });
+    }
+
     try {
         const { message, context } = req.body;
         
@@ -12,19 +16,23 @@ exports.handleAgentChat = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Message is required' });
         }
 
-        // Generate response using gemini-2.5-flash
-        const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
-            contents: [
-                { role: 'user', parts: [{ text: `You are an intelligent ERP Agent for Aiappsy-ERP. Be helpful and proactive. User says: ${message}` }] }
+        const ai = new OpenAI({ apiKey, baseURL: 'https://api.groq.com/openai/v1' });
+        const response = await ai.chat.completions.create({
+            model: 'openai/gpt-oss-20b',
+            messages: [
+                {
+                    role: 'system',
+                    content: 'You are an intelligent ERP Agent for Aiappsy-ERP. Be helpful and proactive. Provide professional insights and never claim to have performed an action unless the application confirms it.',
+                },
+                { role: 'user', content: message },
             ],
-            config: {
-                systemInstruction: "You are an AI ERP Assistant executing proactive tasks, notifying the user, and providing professional insights.",
-            }
+            max_completion_tokens: 1024,
         });
 
-        // Parse Response
-        const agentResponseText = response?.text || "I was unable to generate a response at this time.";
+        const agentResponseText = response.choices?.[0]?.message?.content?.trim();
+        if (!agentResponseText) {
+            throw new Error('Groq returned an empty response');
+        }
 
         return res.status(200).json({
             success: true,
@@ -32,7 +40,10 @@ exports.handleAgentChat = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Agent Error:", error);
-        return res.status(500).json({ success: false, message: error.message });
+        console.error('Groq agent request failed:', error.message);
+        return res.status(502).json({
+            success: false,
+            message: 'Groq could not generate a response. Check GROQ_API_KEY and Groq API access, then try again.',
+        });
     }
 };

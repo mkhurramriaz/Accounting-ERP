@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FloatButton, Drawer, Input, Button, List, Typography, Space, Avatar } from 'antd';
 import { RobotOutlined, SendOutlined, UserOutlined } from '@ant-design/icons';
+import { request } from '@/request';
 
 const { Text } = Typography;
 
@@ -18,20 +19,15 @@ export default function AIAgentPanel() {
     setInput('');
     
     try {
-      const response = await fetch('/api/agent/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ message: userMessage }),
+      const result = await request.post({
+        entity: 'agent/chat',
+        jsonData: { message: userMessage },
       });
       
-      const result = await response.json();
-      
-      if (result.success) {
+      if (result?.success) {
         setMessages(prev => [...prev, { type: 'agent', text: result.data }]);
       } else {
-        setMessages(prev => [...prev, { type: 'agent', text: 'Sorry, I encountered an error. Please check the connection.' }]);
+        setMessages(prev => [...prev, { type: 'agent', text: result?.message || 'The agent request failed. Please try again.' }]);
       }
     } catch (error) {
       setMessages(prev => [...prev, { type: 'agent', text: 'Network error communicating with the agent server.' }]);
@@ -58,7 +54,7 @@ export default function AIAgentPanel() {
         onClose={() => setOpen(false)}
         open={open}
         width={400}
-        bodyStyle={{ display: 'flex', flexDirection: 'column', padding: '16px' }}
+        styles={{ body: { display: 'flex', flexDirection: 'column', padding: '16px' } }}
       >
         <div style={{ flex: 1, overflowY: 'auto', marginBottom: '16px' }}>
           <List

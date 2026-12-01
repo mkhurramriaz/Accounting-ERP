@@ -1,5 +1,5 @@
 const useDate = ({ settings }) => {
-  const { aiappsy-erp_app_date_format } = settings;
+const aiappsyErpAppDateFormat = settings['aiappsy-erp_app_date_format'];
 
   const dateFormat = aiappsy-erp_app_date_format;
 

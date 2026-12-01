@@ -247,15 +247,12 @@ function LoadInvoiceForm({ subTotal = 0, current = null }) {
               ]}
             >
               <Select
-                value={taxRate}
                 onChange={handelTaxChange}
-                entity={'taxes'}
-                outputValue={'taxValue'}
-                displayLabels={['taxName']}
-                withRedirect={true}
-                urlToRedirect="/taxes"
-                redirectLabel={translate('Add New Tax')}
                 placeholder={translate('Select Tax Value')}
+                options={[0, 5, 10, 15, 17, 18].map((rate) => ({
+                  value: rate,
+                  label: `${rate}%`,
+                }))}
               />
             </Form.Item>
           </Col>

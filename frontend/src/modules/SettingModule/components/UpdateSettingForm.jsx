@@ -4,10 +4,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { settingsAction } from '@/redux/settings/actions';
 import { selectSettings } from '@/redux/settings/selectors';
 
-import { Button, Form } from 'antd';
+import { App, Button, Form } from 'antd';
 import Loading from '@/components/Loading';
 import useLanguage from '@/locale/useLanguage';
-import { notification } from 'antd';
 
 export default function UpdateSettingForm({ config, children, withUpload, uploadSettingKey }) {
   let { entity, settingsCategory } = config;
@@ -15,6 +14,7 @@ export default function UpdateSettingForm({ config, children, withUpload, upload
   const { result, isLoading } = useSelector(selectSettings);
   const translate = useLanguage();
   const [form] = Form.useForm();
+  const { notification } = App.useApp();
 
   const onSubmit = (fieldsValue) => {
     console.log('🚀 ~ onSubmit ~ fieldsValue:', fieldsValue);

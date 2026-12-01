@@ -54,11 +54,9 @@ app.get('/api/health', (req, res) => {
 
 // ─── API Routes ───────────────────────────────────────────────────────────────
 app.use('/api', coreAuthRouter);
+app.use('/api/agent', agentRouter);
 app.use('/api', adminAuth.isValidAuthToken, coreApiRouter);
 app.use('/api', adminAuth.isValidAuthToken, erpApiRouter);
-
-// AI Agent routes
-app.use('/api/agent', agentRouter);
 
 app.use('/download', coreDownloadRouter);
 app.use('/public', corePublicRouter);

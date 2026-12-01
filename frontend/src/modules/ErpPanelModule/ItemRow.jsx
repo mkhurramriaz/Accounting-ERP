@@ -81,11 +81,18 @@ export default function ItemRow({ field, remove, current = null }) {
         </Form.Item>
       </Col>
       <Col className="gutter-row" span={4}>
-        <Form.Item name={[field.name, 'price']} rules={[{ required: true }]}>
+        <Form.Item
+          name={[field.name, 'price']}
+          rules={[
+            { required: true, message: 'Please enter an amount' },
+            { type: 'number', min: 0, message: 'Amount must be a non-negative number' },
+          ]}
+        >
           <InputNumber
             className="moneyInput"
             onChange={updatePrice}
             min={0}
+            precision={money.cent_precision ? money.cent_precision : 2}
             controls={false}
             addonAfter={money.currency_position === 'after' ? money.currency_symbol : undefined}
             addonBefore={money.currency_position === 'before' ? money.currency_symbol : undefined}
