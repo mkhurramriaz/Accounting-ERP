@@ -53,21 +53,41 @@ const errorHandler = (error) => {
     const message = response.data && response.data.message;
 
     const errorText = message || codeMessage[response.status];
-    const { status, error } = response;
+    const { status } = response;
     notification.config({
       duration: 20,
       maxCount: 2,
     });
     notification.error({
-      message: `Request error ${status}`,
+      message: status === 403 ? 'Access denied' : `Request error ${status}`,
       description: errorText,
     });
+
+    if (response?.data?.code === 'PASSWORD_CHANGE_REQUIRED') {
+      const auth = window.localStorage.getItem('auth');
+      if (auth) {
+        try {
+          const parsed = JSON.parse(auth);
+          if (parsed?.current) parsed.current.mustChangePassword = true;
+          window.localStorage.setItem('auth', JSON.stringify(parsed));
+        } catch (_err) {
+          // ignore malformed local storage
+        }
+      }
+      if (window.location.pathname !== '/change-password') {
+        window.location.assign('/change-password');
+      }
+    }
 
     if (response?.data?.error?.name === 'JsonWebTokenError') {
       window.localStorage.removeItem('auth');
       window.localStorage.removeItem('isLogout');
       window.location.href = '/logout';
-    } else return response.data;
+    }
+
+    return response.data && typeof response.data === 'object'
+      ? { success: false, result: null, ...response.data }
+      : { success: false, result: null, message: errorText };
   } else {
     notification.config({
       duration: 15,

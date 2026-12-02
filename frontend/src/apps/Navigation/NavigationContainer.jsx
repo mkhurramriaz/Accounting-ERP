@@ -26,7 +26,12 @@ import {
   FilterOutlined,
   WalletOutlined,
   ReconciliationOutlined,
+  TeamOutlined,
+  AuditOutlined,
 } from '@ant-design/icons';
+import { useSelector } from 'react-redux';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import { isManagerRole } from '@/components/RoleGuard';
 
 const { Sider } = Layout;
 
@@ -47,6 +52,8 @@ function Sidebar({ collapsible, isMobile = false }) {
 
   const translate = useLanguage();
   const navigate = useNavigate();
+  const currentAdmin = useSelector(selectCurrentAdmin) || {};
+  const manager = isManagerRole(currentAdmin.role);
 
   const items = [
     {
@@ -86,11 +93,15 @@ function Sidebar({ collapsible, isMobile = false }) {
       label: <Link to={'/taxes'}>{translate('taxes')}</Link>,
       icon: <ShopOutlined />,
     },
-    {
+    ...(manager ? [{
       key: 'generalSettings',
       label: <Link to={'/settings'}>{translate('settings')}</Link>,
       icon: <SettingOutlined />,
-    },
+    }] : []),
+    ...(manager ? [
+      { key: 'employees', icon: <TeamOutlined />, label: <Link to="/employee-management">Employee Management</Link> },
+      { key: 'employeeRequests', icon: <AuditOutlined />, label: <Link to="/employee-requests">Employee Requests</Link> },
+    ] : [{ key: 'myRequests', icon: <AuditOutlined />, label: <Link to="/my-requests">My Requests</Link> }]),
     {
       key: 'about',
       label: <Link to={'/about'}>{translate('about')}</Link>,

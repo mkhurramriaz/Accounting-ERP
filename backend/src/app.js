@@ -13,6 +13,8 @@ const adminAuth = require('./controllers/coreControllers/adminAuth');
 const errorHandlers = require('./handlers/errorHandlers');
 const erpApiRouter = require('./routes/appRoutes/appApi');
 const agentRouter = require('./routes/agentRoutes');
+const accessRouter = require('./routes/accessRoutes');
+const { requirePasswordChanged } = require('./middlewares/rbac');
 
 // create our Express app
 const app = express();
@@ -55,8 +57,9 @@ app.get('/api/health', (req, res) => {
 // ─── API Routes ───────────────────────────────────────────────────────────────
 app.use('/api', coreAuthRouter);
 app.use('/api/agent', agentRouter);
-app.use('/api', adminAuth.isValidAuthToken, coreApiRouter);
-app.use('/api', adminAuth.isValidAuthToken, erpApiRouter);
+app.use('/api', adminAuth.isValidAuthToken, requirePasswordChanged, accessRouter);
+app.use('/api', adminAuth.isValidAuthToken, requirePasswordChanged, coreApiRouter);
+app.use('/api', adminAuth.isValidAuthToken, requirePasswordChanged, erpApiRouter);
 
 app.use('/download', coreDownloadRouter);
 app.use('/public', corePublicRouter);

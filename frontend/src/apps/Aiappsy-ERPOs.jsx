@@ -1,11 +1,12 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense } from 'react';
 
 import { useSelector } from 'react-redux';
-import { selectAuth } from '@/redux/auth/selectors';
+import { selectAuth, selectCurrentAdmin } from '@/redux/auth/selectors';
 import { AppContextProvider } from '@/context/appContext';
 import PageLoader from '@/components/PageLoader';
 import AuthRouter from '@/router/AuthRouter';
 import Localization from '@/locale/Localization';
+import ChangeTemporaryPassword from '@/pages/ChangeTemporaryPassword';
 
 const ErpApp = lazy(() => import('./ErpApp'));
 
@@ -21,6 +22,7 @@ const DefaultApp = () => (
 
 export default function AiappsyERPOs() {
   const { isLoggedIn } = useSelector(selectAuth);
+  const current = useSelector(selectCurrentAdmin) || {};
 
   console.log(
     '🚀 Welcome to Aiappsy-ERP ERP CRM! Did you know that we also offer commercial customization services? Contact us at hello@aiappsy-erpapp.com for more information.'
@@ -60,6 +62,10 @@ export default function AiappsyERPOs() {
   //   };
   // }, [navigator.onLine]);
 
+  if (isLoggedIn && current.mustChangePassword) {
+    if (window.location.pathname !== '/change-password') window.history.replaceState(null, '', '/change-password');
+    return <ChangeTemporaryPassword />;
+  }
   if (!isLoggedIn)
     return (
       <Localization>

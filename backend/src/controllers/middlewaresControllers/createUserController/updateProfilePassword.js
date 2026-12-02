@@ -46,6 +46,9 @@ const updateProfilePassword = async (userModel, req, res) => {
       new: true, // return the new result instead of the old one
     }
   ).exec();
+  if (userProfile.role === 'employee') {
+    await mongoose.model(userModel).updateOne({ _id: userProfile._id }, { $set: { mustChangePassword: false } });
+  }
 
   if (!resultPassword) {
     return res.status(403).json({

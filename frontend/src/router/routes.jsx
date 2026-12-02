@@ -26,6 +26,10 @@ const PaymentUpdate = lazy(() => import('@/pages/Payment/PaymentUpdate'));
 const Settings = lazy(() => import('@/pages/Settings/Settings'));
 const PaymentMode = lazy(() => import('@/pages/PaymentMode'));
 const Taxes = lazy(() => import('@/pages/Taxes'));
+const EmployeeManagement = lazy(() => import('@/pages/Employees/EmployeeManagement'));
+const EmployeeRequests = lazy(() => import('@/pages/Employees/EmployeeRequests'));
+const RoleDashboard = lazy(() => import('@/pages/RoleDashboard'));
+const RoleGuard = lazy(() => import('@/components/RoleGuard'));
 
 
 const Profile = lazy(() => import('@/pages/Profile'));
@@ -49,7 +53,7 @@ let routes = {
     },
     {
       path: '/',
-      element: <Invoice />,
+      element: <RoleDashboard />,
     },
     {
       path: '/customer',
@@ -107,12 +111,16 @@ let routes = {
 
     {
       path: '/settings',
-      element: <Settings />,
+      element: <RoleGuard manager><Settings /></RoleGuard>,
     },
     {
       path: '/settings/edit/:settingsKey',
-      element: <Settings />,
+      element: <RoleGuard manager><Settings /></RoleGuard>,
     },
+    { path: '/employee-management', element: <RoleGuard manager><EmployeeManagement /></RoleGuard> },
+    { path: '/employee-requests', element: <RoleGuard manager><EmployeeRequests /></RoleGuard> },
+    { path: '/my-requests', element: <RoleGuard employee><EmployeeRequests mine /></RoleGuard> },
+    { path: '/change-password', element: <Navigate to="/" replace /> },
     {
       path: '/payment/mode',
       element: <PaymentMode />,

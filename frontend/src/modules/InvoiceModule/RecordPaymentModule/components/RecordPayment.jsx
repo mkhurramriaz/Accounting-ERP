@@ -11,11 +11,15 @@ import Loading from '@/components/Loading';
 import PaymentForm from '@/forms/PaymentForm';
 import { useNavigate } from 'react-router-dom';
 import calculate from '@/utils/calculate';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import { isManagerRole } from '@/components/RoleGuard';
 
 export default function RecordPayment({ config }) {
   const navigate = useNavigate();
   const translate = useLanguage();
   let { entity } = config;
+  const currentAdmin = useSelector(selectCurrentAdmin) || {};
+  const isManager = isManagerRole(currentAdmin.role);
 
   const dispatch = useDispatch();
 
@@ -35,7 +39,7 @@ export default function RecordPayment({ config }) {
       form.resetFields();
       dispatch(erp.resetAction({ actionType: 'recordPayment' }));
       dispatch(erp.list({ entity }));
-      navigate(`/${entity}/`);
+      navigate(isManager ? `/${entity}/` : '/my-requests');
     }
   }, [isSuccess]);
 
@@ -64,7 +68,7 @@ export default function RecordPayment({ config }) {
         <PaymentForm maxAmount={maxAmount} />
         <Form.Item>
           <Button type="primary" htmlType="submit">
-            {translate('Record Payment')}
+            {isManager ? translate('Record Payment') : 'Submit Payment for Approval'}
           </Button>
         </Form.Item>
       </Form>

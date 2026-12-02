@@ -23,6 +23,8 @@ import { DOWNLOAD_BASE_URL } from '@/config/serverApiConfig';
 import { useMoney, useDate } from '@/settings';
 import useMail from '@/hooks/useMail';
 import { useNavigate } from 'react-router-dom';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import { isManagerRole } from '@/components/RoleGuard';
 
 const Item = ({ item, currentErp }) => {
   const { moneyFormatter } = useMoney();
@@ -75,6 +77,8 @@ export default function ReadItem({ config, selectedItem }) {
 
   const { moneyFormatter } = useMoney();
   const { send, isLoading: mailInProgress } = useMail({ entity });
+  const currentAdmin = useSelector(selectCurrentAdmin) || {};
+  const isManager = isManagerRole(currentAdmin.role);
 
   const { result: currentResult } = useSelector(selectCurrentItem);
 
@@ -179,7 +183,7 @@ export default function ReadItem({ config, selectedItem }) {
             icon={<RetweetOutlined />}
             style={{ display: entity === 'quote' ? 'inline-block' : 'none' }}
           >
-            {translate('Convert to Invoice')}
+            {isManager ? translate('Convert to Invoice') : 'Request Convert to Invoice'}
           </Button>,
 
           <Button

@@ -17,6 +17,8 @@ import { crud } from '@/redux/crud/actions';
 import { useCrudContext } from '@/context/crud';
 
 import { CrudLayout } from '@/layout';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import { isManagerRole } from '@/components/RoleGuard';
 
 function SidePanelTopContent({ config, formElements, withUpload }) {
   const translate = useLanguage();
@@ -27,6 +29,11 @@ function SidePanelTopContent({ config, formElements, withUpload }) {
   const { isReadBoxOpen, isEditBoxOpen } = state;
   const { result: currentItem } = useSelector(selectCurrentItem);
   const dispatch = useDispatch();
+  const currentAdmin = useSelector(selectCurrentAdmin) || {};
+  const isManager = isManagerRole(currentAdmin.role);
+  const entityKey = config.entity?.toLowerCase();
+  const canDelete = isManager || !['paymentmode', 'taxes'].includes(entityKey);
+  const deleteLabel = !isManager && ['invoice', 'quote', 'payment'].includes(entityKey) ? 'Request deletion' : 'Remove';
 
   const [labels, setLabels] = useState('');
   useEffect(() => {
@@ -54,15 +61,15 @@ function SidePanelTopContent({ config, formElements, withUpload }) {
           <p style={{ marginBottom: '10px' }}>{labels}</p>
         </Col>
         <Col span={14}>
-          <Button
+          {canDelete && <Button
             onClick={removeItem}
             type="text"
             icon={<DeleteOutlined />}
             size="small"
             style={{ float: 'right', marginLeft: '5px', marginTop: '10px' }}
           >
-            {translate('remove')}
-          </Button>
+            {deleteLabel === 'Remove' ? translate('remove') : deleteLabel}
+          </Button>}
           <Button
             onClick={editItem}
             type="text"

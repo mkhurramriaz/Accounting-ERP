@@ -22,6 +22,8 @@ import { useMoney, useDate } from '@/settings';
 import { generate as uniqueId } from 'shortid';
 
 import { useCrudContext } from '@/context/crud';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import { isManagerRole } from '@/components/RoleGuard';
 
 function AddNewItem({ config }) {
   const { crudContextAction } = useCrudContext();
@@ -46,6 +48,11 @@ export default function DataTable({ config, extra = [] }) {
   const translate = useLanguage();
   const { moneyFormatter } = useMoney();
   const { dateFormat } = useDate();
+  const currentAdmin = useSelector(selectCurrentAdmin) || {};
+  const isManager = isManagerRole(currentAdmin.role);
+  const entityKey = entity?.toLowerCase();
+  const managerDeleteOnly = ['paymentmode', 'taxes'].includes(entityKey);
+  const isApprovalDelete = !isManager && ['invoice', 'quote', 'payment'].includes(entityKey);
 
   const items = [
     {
@@ -64,11 +71,11 @@ export default function DataTable({ config, extra = [] }) {
     },
 
     {
-      label: translate('Delete'),
+      label: isApprovalDelete ? 'Request deletion' : translate('Delete'),
       key: 'delete',
       icon: <DeleteOutlined />,
     },
-  ];
+  ].filter((item) => !(managerDeleteOnly && !isManager && item.key === 'delete'));
 
   const handleRead = (record) => {
     dispatch(crud.currentItem({ data: record }));

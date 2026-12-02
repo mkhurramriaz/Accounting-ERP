@@ -17,12 +17,16 @@ import useLanguage from '@/locale/useLanguage';
 
 import calculate from '@/utils/calculate';
 import { useSelector } from 'react-redux';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import { isManagerRole } from '@/components/RoleGuard';
 import SelectAsync from '@/components/SelectAsync';
 
 export default function QuoteForm({ subTotal = 0, current = null }) {
+  const currentAdmin = useSelector(selectCurrentAdmin) || {};
+  const isManager = isManagerRole(currentAdmin.role);
   const { last_quote_number } = useSelector(selectFinanceSettings);
 
-  if (last_quote_number === undefined) {
+  if (isManager && last_quote_number === undefined) {
     return <></>;
   }
 
@@ -33,7 +37,7 @@ function LoadQuoteForm({ subTotal = 0, current = null }) {
   const translate = useLanguage();
   const { dateFormat } = useDate();
   const { last_quote_number } = useSelector(selectFinanceSettings);
-  const [lastNumber, setLastNumber] = useState(() => last_quote_number + 1);
+  const [lastNumber, setLastNumber] = useState(() => (last_quote_number ?? 0) + 1);
 
   const [total, setTotal] = useState(0);
   const [taxRate, setTaxRate] = useState(0);

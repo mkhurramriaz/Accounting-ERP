@@ -6,14 +6,23 @@ import { erp } from '@/redux/erp/actions';
 import { useErpContext } from '@/context/erp';
 import { selectDeletedItem } from '@/redux/erp/selectors';
 import { valueByString } from '@/utils/helpers';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import { isManagerRole } from '@/components/RoleGuard';
 
 export default function Delete({ config }) {
+  const currentAdmin = useSelector(selectCurrentAdmin) || {};
+  const isManager = isManagerRole(currentAdmin.role);
   let {
     entity,
     deleteModalLabels,
     deleteMessage = 'Do you want delete : ',
     modalTitle = 'Remove Item',
   } = config;
+  const isApprovalDelete = !isManager && ['invoice', 'quote', 'payment'].includes(entity?.toLowerCase());
+  if (isApprovalDelete) {
+    modalTitle = 'Request Deletion';
+    deleteMessage = 'Submit a deletion request for manager approval: ';
+  }
   const dispatch = useDispatch();
   const { current, isLoading, isSuccess } = useSelector(selectDeletedItem);
   const { state, erpContextAction } = useErpContext();
@@ -49,6 +58,7 @@ export default function Delete({ config }) {
       onOk={handleOk}
       onCancel={handleCancel}
       confirmLoading={isLoading}
+      okText={isApprovalDelete ? 'Submit Request' : undefined}
     >
       <p>
         {deleteMessage}

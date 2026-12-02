@@ -82,11 +82,15 @@ export const resetPassword = async ({ resetPasswordData }) => {
     return errorHandler(error);
   }
 };
-export const logout = async () => {
+export const logout = async (token) => {
   axios.defaults.withCredentials = true;
   try {
-    // window.localStorage.clear();
-    const response = await axios.post(API_BASE_URL + `logout?timestamp=${new Date().getTime()}`);
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const response = await axios.post(
+      API_BASE_URL + `logout?timestamp=${new Date().getTime()}`,
+      {},
+      { headers }
+    );
     const { status, data } = response;
 
     successHandler(

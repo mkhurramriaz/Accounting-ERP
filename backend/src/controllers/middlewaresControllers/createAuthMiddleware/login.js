@@ -28,7 +28,7 @@ const login = async (req, res, { userModel }) => {
     });
   }
 
-  const user = await UserModel.findOne({ email: email, removed: false });
+  const user = await UserModel.findOne({ email: email.toLowerCase(), removed: false });
 
   // console.log(user);
   if (!user)
@@ -39,6 +39,9 @@ const login = async (req, res, { userModel }) => {
     });
 
   const databasePassword = await UserPasswordModel.findOne({ user: user._id, removed: false });
+  if (!databasePassword) {
+    return res.status(403).json({ success: false, result: null, message: 'Invalid credentials.' });
+  }
 
   if (!user.enabled)
     return res.status(409).json({

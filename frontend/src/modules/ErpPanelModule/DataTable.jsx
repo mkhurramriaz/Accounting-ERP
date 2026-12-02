@@ -22,6 +22,8 @@ import { useErpContext } from '@/context/erp';
 import { useNavigate } from 'react-router-dom';
 
 import { DOWNLOAD_BASE_URL } from '@/config/serverApiConfig';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import { isManagerRole } from '@/components/RoleGuard';
 
 function AddNewItem({ config }) {
   const navigate = useNavigate();
@@ -50,6 +52,9 @@ export default function DataTable({ config, extra = [] }) {
 
   const { erpContextAction } = useErpContext();
   const { modal } = erpContextAction;
+  const currentAdmin = useSelector(selectCurrentAdmin) || {};
+  const isManager = isManagerRole(currentAdmin.role);
+  const isApprovalDelete = !isManager && ['invoice', 'quote', 'payment'].includes(entity?.toLowerCase());
 
   const items = [
     {
@@ -73,7 +78,7 @@ export default function DataTable({ config, extra = [] }) {
     },
 
     {
-      label: translate('Delete'),
+      label: isApprovalDelete ? 'Request Deletion' : translate('Delete'),
       key: 'delete',
       icon: <DeleteOutlined />,
     },
