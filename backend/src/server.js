@@ -3,9 +3,9 @@
 require('module-alias/register');
 
 // ─── Node version guard ───────────────────────────────────────────────────────
-const [major] = process.versions.node.split('.').map(parseFloat);
-if (major < 20) {
-  console.error('🚫 Please upgrade Node.js to version 20 or greater.');
+const [major, minor] = process.versions.node.split('.').map(Number);
+if (major < 22 || (major === 22 && minor < 13)) {
+  console.error('🚫 Please upgrade Node.js to version 22.13 or greater.');
   process.exit(1);
 }
 
@@ -38,6 +38,12 @@ const modelsFiles = globSync('./src/models/**/*.js');
 for (const filePath of modelsFiles) {
   require(path.resolve(filePath));
 }
+
+const mongoose = require('mongoose');
+const resumeKnowledgeDocuments = () =>
+  require('./services/knowledgeBase/ingestion').recoverPendingDocuments();
+mongoose.connection.on('connected', resumeKnowledgeDocuments);
+if (mongoose.connection.readyState === 1) resumeKnowledgeDocuments();
 
 // ─── App ──────────────────────────────────────────────────────────────────────
 const app = require('./app');

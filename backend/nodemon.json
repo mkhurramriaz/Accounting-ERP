@@ -1,0 +1,14 @@
+{
+  "watch": ["src"],
+  "ext": "js,mjs,cjs,json",
+  "ignore": [
+    "data/**",
+    "private/**",
+    "uploads/**",
+    "logs/**",
+    "cache/**",
+    "tmp/**",
+    "public/**",
+    "test/**"
+  ]
+}

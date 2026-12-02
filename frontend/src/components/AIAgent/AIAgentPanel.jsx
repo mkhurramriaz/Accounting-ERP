@@ -8,7 +8,7 @@ const { Text } = Typography;
 export default function AIAgentPanel() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([
-    { type: 'agent', text: 'Hello! I am your Aiappsy-ERP proactive assistant. How can I help you orchestrate your tasks today?' }
+    { type: 'agent', text: 'Ask me a question about the company PDFs available in the AI Knowledge Base.' }
   ]);
   const [input, setInput] = useState('');
 
@@ -25,7 +25,9 @@ export default function AIAgentPanel() {
       });
       
       if (result?.success) {
-        setMessages(prev => [...prev, { type: 'agent', text: result.data }]);
+        const answer = typeof result.data === 'string' ? result.data : result.data?.answer;
+        const sources = typeof result.data === 'object' ? result.data?.sources || [] : [];
+        setMessages(prev => [...prev, { type: 'agent', text: answer, sources }]);
       } else {
         setMessages(prev => [...prev, { type: 'agent', text: result?.message || 'The agent request failed. Please try again.' }]);
       }
@@ -77,6 +79,18 @@ export default function AIAgentPanel() {
                       marginTop: '4px'
                     }}>
                       {msg.text}
+                      {msg.sources?.length > 0 && (
+                        <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid #d9d9d9' }}>
+                          <Text strong>Sources</Text>
+                          <ul style={{ margin: '4px 0 0', paddingLeft: '18px' }}>
+                            {msg.sources.map((source, sourceIndex) => (
+                              <li key={`${source.filename}-${source.page}-${sourceIndex}`}>
+                                <Text type="secondary">{source.filename} — Page {source.page}</Text>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </div>
                   }
                 />
@@ -89,7 +103,7 @@ export default function AIAgentPanel() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onPressEnter={handleSend}
-            placeholder="Ask the agent to perform a task..." 
+            placeholder="Ask about your company documents..."
             size="large"
             style={{ borderRadius: '24px' }}
           />
