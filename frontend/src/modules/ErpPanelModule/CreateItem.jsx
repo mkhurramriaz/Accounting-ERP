@@ -23,16 +23,17 @@ import {
 } from '@ant-design/icons';
 
 import { useNavigate } from 'react-router-dom';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import { isManagerRole } from '@/components/RoleGuard';
 
-function SaveForm({ form }) {
-  const translate = useLanguage();
+function SaveForm({ form, label }) {
   const handelClick = () => {
     form.submit();
   };
 
   return (
     <Button onClick={handelClick} type="primary" icon={<PlusOutlined />}>
-      {translate('Save')}
+      {label}
     </Button>
   );
 }
@@ -41,11 +42,17 @@ export default function CreateItem({ config, CreateForm }) {
   const translate = useLanguage();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const currentAdmin = useSelector(selectCurrentAdmin) || {};
+  const isManager = isManagerRole(currentAdmin.role);
+
+  let { entity } = config;
+  const isApprovalCreate = !isManager && ['invoice', 'quote'].includes(entity?.toLowerCase());
 
   useEffect(() => {
-    dispatch(settingsAction.list({ entity: 'setting' }));
-  }, []);
-  let { entity } = config;
+    if (isManager) {
+      dispatch(settingsAction.list({ entity: 'setting' }));
+    }
+  }, [isManager, dispatch]);
 
   const { isLoading, isSuccess, result } = useSelector(selectCreatedItem);
   const [form] = Form.useForm();
@@ -81,7 +88,11 @@ export default function CreateItem({ config, CreateForm }) {
       dispatch(erp.resetAction({ actionType: 'create' }));
       setSubTotal(0);
       setOfferSubTotal(0);
-      navigate(`/${entity.toLowerCase()}/read/${result._id}`);
+      if (isApprovalCreate) {
+        navigate('/my-requests');
+      } else {
+        navigate(`/${entity.toLowerCase()}/read/${result._id}`);
+      }
     }
     return () => {};
   }, [isSuccess]);
@@ -112,7 +123,7 @@ export default function CreateItem({ config, CreateForm }) {
         backIcon={<ArrowLeftOutlined />}
         title={translate('New')}
         ghost={false}
-        tags={<Tag>{translate('Draft')}</Tag>}
+        tags={<Tag>{isApprovalCreate ? 'Pending Manager Approval' : translate('Draft')}</Tag>}
         // subTitle="This is create page"
         extra={[
           <Button
@@ -122,7 +133,11 @@ export default function CreateItem({ config, CreateForm }) {
           >
             {translate('Cancel')}
           </Button>,
-          <SaveForm form={form} key={`${uniqueId()}`} />,
+          <SaveForm
+            form={form}
+            label={isApprovalCreate ? 'Submit for Approval' : translate('Save')}
+            key={`${uniqueId()}`}
+          />,
         ]}
         style={{
           padding: '20px 0px',

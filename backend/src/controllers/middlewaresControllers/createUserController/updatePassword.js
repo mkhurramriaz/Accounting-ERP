@@ -4,6 +4,7 @@ const { generate: uniqueId } = require('shortid');
 
 const updatePassword = async (userModel, req, res) => {
   const UserPassword = mongoose.model(userModel + 'Password');
+  const User = mongoose.model(userModel);
 
   const reqUserName = userModel.toLowerCase();
   const userProfile = req[reqUserName];
@@ -41,6 +42,11 @@ const updatePassword = async (userModel, req, res) => {
       new: true, // return the new result instead of the old one
     }
   ).exec();
+  const targetUser = await User.findOne({ _id: req.params.id, removed: false }).select('role').lean();
+  if (targetUser?.role === 'employee') {
+    await User.updateOne({ _id: req.params.id }, { $set: { mustChangePassword: true } });
+    await UserPassword.updateOne({ user: req.params.id }, { $set: { loggedSessions: [] } });
+  }
 
   // Code to handle the successful response
 

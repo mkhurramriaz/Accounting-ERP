@@ -29,9 +29,11 @@ const adminSchema = new Schema({
   },
   role: {
     type: String,
-    default: 'owner',
-    enum: ['owner'],
+    default: 'manager',
+    // `owner` is retained for existing accounts and is treated as Manager by RBAC.
+    enum: ['owner', 'manager', 'employee'],
   },
+  mustChangePassword: { type: Boolean, default: false },
 });
 
 module.exports = mongoose.model('Admin', adminSchema);

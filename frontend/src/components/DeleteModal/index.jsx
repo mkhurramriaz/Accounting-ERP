@@ -9,9 +9,13 @@ import { selectDeletedItem } from '@/redux/crud/selectors';
 import { valueByString } from '@/utils/helpers';
 
 import useLanguage from '@/locale/useLanguage';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import { isManagerRole } from '@/components/RoleGuard';
 
 export default function DeleteModal({ config }) {
   const translate = useLanguage();
+  const currentAdmin = useSelector(selectCurrentAdmin) || {};
+  const approvalDelete = !isManagerRole(currentAdmin.role) && ['invoice', 'quote', 'payment'].includes(config.entity?.toLowerCase());
   let {
     entity,
     deleteModalLabels,
@@ -62,7 +66,7 @@ export default function DeleteModal({ config }) {
       confirmLoading={isLoading}
     >
       <p>
-        {deleteMessage}
+        {approvalDelete ? 'This will submit a deletion request for manager approval. ' : deleteMessage}
         {displayItem}
       </p>
     </Modal>

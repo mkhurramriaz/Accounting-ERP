@@ -112,10 +112,12 @@ export const erp = {
           keyState: 'recordPayment',
           payload: data.result,
         });
-        dispatch({
-          type: actionTypes.CURRENT_ITEM,
-          payload: data.result.invoice,
-        });
+        if (data.result?.invoice) {
+          dispatch({
+            type: actionTypes.CURRENT_ITEM,
+            payload: data.result.invoice,
+          });
+        }
       } else {
         dispatch({
           type: actionTypes.REQUEST_FAILED,

@@ -17,12 +17,16 @@ import useLanguage from '@/locale/useLanguage';
 
 import calculate from '@/utils/calculate';
 import { useSelector } from 'react-redux';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import { isManagerRole } from '@/components/RoleGuard';
 import SelectAsync from '@/components/SelectAsync';
 
 export default function InvoiceForm({ subTotal = 0, current = null }) {
+  const currentAdmin = useSelector(selectCurrentAdmin) || {};
+  const isManager = isManagerRole(currentAdmin.role);
   const { last_invoice_number } = useSelector(selectFinanceSettings);
 
-  if (last_invoice_number === undefined) {
+  if (isManager && last_invoice_number === undefined) {
     return <></>;
   }
 
@@ -37,7 +41,7 @@ function LoadInvoiceForm({ subTotal = 0, current = null }) {
   const [taxRate, setTaxRate] = useState(0);
   const [taxTotal, setTaxTotal] = useState(0);
   const [currentYear, setCurrentYear] = useState(() => new Date().getFullYear());
-  const [lastNumber, setLastNumber] = useState(() => last_invoice_number + 1);
+  const [lastNumber, setLastNumber] = useState(() => (last_invoice_number ?? 0) + 1);
 
   const handelTaxChange = (value) => {
     setTaxRate(value / 100);

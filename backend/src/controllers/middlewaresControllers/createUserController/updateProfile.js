@@ -56,6 +56,7 @@ const updateProfile = async (userModel, req, res) => {
       surname: result?.surname,
       photo: result?.photo,
       role: result?.role,
+      mustChangePassword: Boolean(result?.mustChangePassword),
       token
     },
     message: 'we update this profile by this id: ' + userProfile._id,

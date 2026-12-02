@@ -13,6 +13,7 @@ import { FILE_BASE_URL } from '@/config/serverApiConfig';
 import useLanguage from '@/locale/useLanguage';
 
 import UpgradeButton from './UpgradeButton';
+import { isManagerRole } from '@/components/RoleGuard';
 
 export default function HeaderContent() {
   const currentAdmin = useSelector(selectCurrentAdmin);
@@ -67,11 +68,11 @@ export default function HeaderContent() {
         </Link>
       ),
     },
-    {
+    ...(isManagerRole(currentAdmin?.role) ? [{
       icon: <ToolOutlined />,
       key: 'settingApp',
       label: <Link to={'/settings'}>{translate('app_settings')}</Link>,
-    },
+    }] : []),
 
     {
       type: 'divider',

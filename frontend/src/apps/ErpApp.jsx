@@ -1,11 +1,7 @@
 import { useLayoutEffect } from 'react';
-import { useEffect } from 'react';
-import { selectAppSettings } from '@/redux/settings/selectors';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { Layout } from 'antd';
-
-import { useAppContext } from '@/context/appContext';
 
 import Navigation from '@/apps/Navigation/NavigationContainer';
 
@@ -15,40 +11,33 @@ import PageLoader from '@/components/PageLoader';
 import { settingsAction } from '@/redux/settings/actions';
 
 import { selectSettings } from '@/redux/settings/selectors';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import { isManagerRole } from '@/components/RoleGuard';
 
 import AppRouter from '@/router/AppRouter';
 
 import useResponsive from '@/hooks/useResponsive';
 
-import storePersist from '@/redux/storePersist';
-
 export default function ErpCrmApp() {
   const { Content } = Layout;
-
-  // const { state: stateApp, appContextAction } = useAppContext();
-  // // const { app } = appContextAction;
-  // const { isNavMenuClose, currentApp } = stateApp;
 
   const { isMobile } = useResponsive();
 
   const dispatch = useDispatch();
+  const currentAdmin = useSelector(selectCurrentAdmin);
+  const isManager = isManagerRole(currentAdmin?.role);
 
   useLayoutEffect(() => {
-    dispatch(settingsAction.list({ entity: 'setting' }));
-  }, []);
+    if (isManager) {
+      dispatch(settingsAction.list({ entity: 'setting' }));
+    }
+  }, [isManager, dispatch]);
 
-  // const appSettings = useSelector(selectAppSettings);
+  const { isSuccess: settingIsloaded, isLoading: settingIsLoading } = useSelector(selectSettings);
 
-  const { isSuccess: settingIsloaded } = useSelector(selectSettings);
+  const canRenderApp = !isManager || settingIsloaded || !settingIsLoading;
 
-  // useEffect(() => {
-  //   const { loadDefaultLang } = storePersist.get('firstVisit');
-  //   if (appSettings?.['aiappsy-erp_app_language'] && !loadDefaultLang) {
-  //     window.localStorage.setItem('firstVisit', JSON.stringify({ loadDefaultLang: true }));
-  //   }
-  // }, [appSettings]);
-
-  if (settingIsloaded)
+  if (canRenderApp && (!isManager || settingIsloaded))
     return (
       <Layout hasSider>
         <Navigation />

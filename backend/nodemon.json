@@ -9,6 +9,7 @@
     "cache/**",
     "tmp/**",
     "public/**",
+    "src/public/**",
     "test/**"
   ]
 }

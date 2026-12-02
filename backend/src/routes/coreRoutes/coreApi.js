@@ -8,12 +8,15 @@ const adminController = require('@/controllers/coreControllers/adminController')
 const settingController = require('@/controllers/coreControllers/settingController');
 
 const { singleStorageUpload } = require('@/middlewares/uploadMiddleware');
+const { managerOnly, managerOrSelf } = require('@/middlewares/rbac');
 
 // //_______________________________ Admin management_______________________________
 
-router.route('/admin/read/:id').get(catchErrors(adminController.read));
+router.route('/admin/read/:id').get(managerOrSelf, catchErrors(adminController.read));
 
-router.route('/admin/password-update/:id').patch(catchErrors(adminController.updatePassword));
+router.route('/admin/password-update/:id').patch(managerOnly, catchErrors(adminController.updatePassword));
+
+router.use('/setting', managerOnly);
 
 //_______________________________ Admin Profile _______________________________
 

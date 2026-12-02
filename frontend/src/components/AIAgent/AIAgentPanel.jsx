@@ -2,15 +2,21 @@ import React, { useState } from 'react';
 import { FloatButton, Drawer, Input, Button, List, Typography, Space, Avatar } from 'antd';
 import { RobotOutlined, SendOutlined, UserOutlined } from '@ant-design/icons';
 import { request } from '@/request';
+import { useSelector } from 'react-redux';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import { isManagerRole } from '@/components/RoleGuard';
 
 const { Text } = Typography;
 
 export default function AIAgentPanel() {
+  const current = useSelector(selectCurrentAdmin) || {};
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([
     { type: 'agent', text: 'Ask me a question about the company PDFs available in the AI Knowledge Base.' }
   ]);
   const [input, setInput] = useState('');
+
+  if (!isManagerRole(current.role)) return null;
 
   const handleSend = async () => {
     if (!input.trim()) return;
